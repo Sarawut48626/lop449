@@ -1,11 +1,11 @@
-import .......... from "..........";
-import .......... from "..........";
+import React from 'react';
+import PetMenu from "../components/menu";
+import PetFooter from "../components/footer";
 import { Link } from "react-router";
 import { useState } from 'react';
 
-export default function InsertForm ()
-{
-const [formData, setFormData] = useState({
+export default function InsertForm () {
+  const [formData, setFormData] = useState({
     petName: '',
     petType: 0,
     petSex: '',
@@ -15,7 +15,6 @@ const [formData, setFormData] = useState({
   });
   const [message, setMessage] = useState('');
 
-  // จัดการการเปลี่ยนแปลงของ Input
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
@@ -24,14 +23,14 @@ const [formData, setFormData] = useState({
   const handleSubmit = async (e) => {
     e.preventDefault();
     setMessage('กำลังเพิ่มข้อมูลสัตว์เลี้ยง...');
-    
+
     try {
-      const response = .......... fetch('..........', {
-        method: '..........',
+      const response = await fetch('/api/pets', {
+        method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
             ...formData,
-            petType: parseInt(formData.petType)
+            petType: parseInt(formData.petType, 10)
         }),
       });
 
@@ -39,10 +38,14 @@ const [formData, setFormData] = useState({
         const result = await response.json();
         setMessage(`[INFO] เพิ่มข้อมูลสัตว์เลี้ยงสำเร็จ! รหัส: ${result.addedItem.petId}`);
         console.log('ข้อมูลสัตว์เลี้ยงที่ถูกเพิ่ม:', result.addedItem);
-        // เคลียร์ฟอร์ม
-        setFormData(
-          ..........
-        );
+        setFormData({
+          petName: '',
+          petType: 0,
+          petSex: '',
+          petDesc: '',
+          ownerName: '',
+          ownerEmail: ''
+        });
       } else {
         setMessage('[ERROR] เพิ่มข้อมูลสัตว์เลี้ยงไม่สำเร็จ ;(');
       }
@@ -55,10 +58,10 @@ const [formData, setFormData] = useState({
   return (
     <>
       <div className="min-h-screen bg-gray-100 p-8">
-        <.......... />
+        <PetMenu />
     <div className="max-w-md mx-auto bg-white p-6 rounded-lg shadow-md">
       <h2 className="text-2xl font-bold mb-4">เพิ่มข้อมูลสัตว์เลี้ยงใหม่</h2>
-      <form onSubmit={..........}>
+      <form onSubmit={handleSubmit}>
         <div className="mb-4">
           <label htmlFor="petName" className="block text-gray-700">ชื่อสัตว์เลี้ยง</label>
           <input
@@ -75,15 +78,17 @@ const [formData, setFormData] = useState({
           <label htmlFor="petType" className="block text-gray-700">ประเภทสัตว์เลี้ยง</label>
           <select
             id="petType"
-            name=".........."
+            name="petType"
+            value={formData.petType}
             onChange={handleChange}
             className="w-full mt-1 p-2 border rounded-md"
             required
           >
-            <option value="" selected>-ระบุประเภท-</option>
+            <option value="">-ระบุประเภท-</option>
             <option value={10}>สุนัข</option>
             <option value={20}>แมว</option>
             <option value={30}>สิงโต</option>
+            <option value={40}>หนู</option>
             <option value={40}>อื่น ๆ</option>
           </select>
         </div>
@@ -91,19 +96,16 @@ const [formData, setFormData] = useState({
           <label htmlFor="sex" className="block text-gray-700">เพศ</label>
         <div className="flex">
         <div className="flex items-center me-4">
-                <input id="petSex1" type="radio" value="M" name="petSex" className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
-                onChange={handleChange} checked={formData.petSex === 'M'} />
-                <label htmlFor="petSex1" className="ms-2 text-sm font-medium text-gray-900 dark:text-gray-300">Male</label>
+                <input id="petSex1" type="radio" value="M" name="petSex" className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500" onChange={handleChange} checked={formData.petSex === 'M'} />
+                <label htmlFor="petSex1" className="ms-2 text-sm font-medium text-gray-900">Male</label>
         </div>
         <div className="flex items-center me-4">
-                <input id="petSex2" type="radio" value="F" name="petSex" className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
-                onChange={handleChange} checked={formData.petSex === 'F'} />
-                <label htmlFor="petSex2" className="ms-2 text-sm font-medium text-gray-900 dark:text-gray-300">Female</label>
+                <input id="petSex2" type="radio" value="F" name="petSex" className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500" onChange={handleChange} checked={formData.petSex === 'F'} />
+                <label htmlFor="petSex2" className="ms-2 text-sm font-medium text-gray-900">Female</label>
         </div>
         <div className="flex items-center me-4">
-                <input id="petSex3" type="radio" value="O" name="petSex" className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600" 
-                onChange={handleChange} checked={formData.petSex === 'O'} />
-                <label htmlFor="petSex3" className="ms-2 text-sm font-medium text-gray-900 dark:text-gray-300">N/A</label>
+                <input id="petSex3" type="radio" value="O" name="petSex" className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500" onChange={handleChange} checked={formData.petSex === 'O'} />
+                <label htmlFor="petSex3" className="ms-2 text-sm font-medium text-gray-900">N/A</label>
         </div>
         </div>
         </div>
@@ -111,8 +113,8 @@ const [formData, setFormData] = useState({
           <label htmlFor="petDesc" className="block text-gray-700">รายละเอียด</label>
           <textarea
             id="petDesc"
-            name=".........."
-            value={formData.__________}
+            name="petDesc"
+            value={formData.petDesc}
             onChange={handleChange}
             className="w-full mt-1 p-2 border rounded-md"
             rows="3"
@@ -124,9 +126,9 @@ const [formData, setFormData] = useState({
           <input
             type="text"
             id="ownerName"
-            name=".........."
-            value={formData.__________}
-            onChange={..........}
+            name="ownerName"
+            value={formData.ownerName}
+            onChange={handleChange}
             className="w-full mt-1 p-2 border rounded-md"
             required
           />
@@ -136,8 +138,8 @@ const [formData, setFormData] = useState({
           <input
             type="email"
             id="ownerEmail"
-            name=".........."
-            value={formData.__________}
+            name="ownerEmail"
+            value={formData.ownerEmail}
             onChange={handleChange}
             className="w-full mt-1 p-2 border rounded-md"
             required
@@ -155,7 +157,7 @@ const [formData, setFormData] = useState({
           <div className="mt-4">
             <Link to="/" className="text-orange-600 hover:text-orange-900 font-semibold">ย้อนกลับ</Link>
           </div>
-        <.......... stdname=".........." fburl=".........." />
+        <PetFooter stdname="Sarawut Jongkul" fburl="https://www.facebook.com/palm.sarawut.12" />
       </div>
     </>
   );
